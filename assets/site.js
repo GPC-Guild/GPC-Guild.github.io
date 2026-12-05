@@ -36,10 +36,7 @@ function cabinet(games, opts={}){
   const slides = soon
     ? `<div class="slide on"><div class="ph">❓</div><div class="t k" data-i="soon"></div><small class="k" style="opacity:.8" data-i="soon2"></small></div>`
     : games.map(slideHTML).join('');
-  return `<a class="arcade${soon?' soon':''}" href="${opts.href||'jogos.html'}"><div class="cab"><div class="marquee"></div>
-    <div class="screen">${slides}</div>
-    <div class="panel"><i class="stick"></i><i style="background:#ff6fb5"></i><i style="background:#ffc93c"></i><i style="background:#7fcf4a"></i><i style="background:#34cfd9"></i></div>
-    <span class="tag" data-i="${soon?'soon2':'dev'}"></span></div></a>`;
+  return `<a class="arcade p-${opts.pose||'mid'}${soon?' soon':''}" href="${opts.href||'jogos.html'}"><div class="cab"></div><div class="screen">${slides}</div><span class="tag" data-i="${soon?'soon2':'dev'}"></span></a>`;
 }
 // Glitch swap: each non-soon screen cycles its slides.
 function startRotation(root){
@@ -58,7 +55,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(home){
     // Always 3 machines: two rotate through the catalog, third is fixed "coming soon".
     const a=GAMES.filter((_,i)=>i%2===0), b=GAMES.filter((_,i)=>i%2===1);
-    home.innerHTML = cabinet(a)+cabinet(b)+cabinet([], {soon:true});
+    home.innerHTML = cabinet(a,{pose:'left'})+cabinet(b,{pose:'mid'})+cabinet([],{soon:true,pose:'right'});
     startRotation(home);
   }
   const all=document.getElementById('all-games');
