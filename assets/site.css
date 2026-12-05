@@ -43,7 +43,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(18,12,42,.85);backdrop-f
 .arcades{display:flex;gap:10px;align-items:flex-end;justify-content:center}
 .arcade{flex:1;max-width:240px;container-type:inline-size;position:relative;display:block;aspect-ratio:600/667;transition:transform .2s}
 .arcade:hover{transform:translateY(-6px)}
-.cab{position:absolute;inset:0;background:url(img/arcades.webp) no-repeat;background-size:333.333% 100%}
+.cab{position:absolute;inset:0;background:url(img/arcades.webp?v=2) no-repeat;background-size:333.333% 100%}
 .arcade.p-left .cab{background-position:5.714% 0}.arcade.p-mid .cab{background-position:50% 0}.arcade.p-right .cab{background-position:94.286% 0}
 .screen{position:absolute;overflow:hidden;background:#000;container-type:size}
 .p-mid .screen{left:18.17%;width:63.67%;top:21.29%;height:39.88%}
