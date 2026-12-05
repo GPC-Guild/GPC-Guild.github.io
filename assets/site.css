@@ -116,7 +116,7 @@ footer{border-top:2px solid var(--pink);padding:24px 0 60px;text-align:center;op
 .hero-txt{position:absolute;left:14%;width:28%;top:46%;transform:translateY(-50%)}
 .htitle{font-size:7.4cqw;line-height:.88;transform:rotate(-4deg)}
 .htitle .fx[data-fx=lines]{display:block;width:max-content}
-.hero h2{font-size:2.5cqw;line-height:1;margin-top:1.2cqw;transform:rotate(-4deg);filter:drop-shadow(0 .2cqw 0 var(--purple))}
+.hero h2{font-size:2.5cqw;line-height:1;margin-top:2.2cqw;transform:rotate(-4deg);filter:drop-shadow(0 .2cqw 0 var(--purple))}
 .hero p{margin:1.4cqw 0 1.8cqw;font-size:max(12px,1.05cqw);text-transform:uppercase;font-style:italic;opacity:.9}
 .hero .btn{font-size:max(14px,1.5cqw);padding:.9cqw 1.8cqw}
 .btn{display:inline-flex;align-items:center;gap:12px;padding:14px 28px;border-radius:14px;background:linear-gradient(#a6f06a,var(--grass));color:var(--deep);
