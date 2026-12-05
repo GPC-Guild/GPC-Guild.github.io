@@ -10,13 +10,13 @@ const I18N = {
     nossos:'Nossos jogos',vertodos:'Ver todos',vertodas:'Ver todas',dev:'Em desenvolvimento',soon:'Novo jogo',soon2:'Em breve',
     follow:'Acompanhe nosso desenvolvimento',follow2:'Devlogs • Atualizações • Bastidores',ad1:'Seu anúncio',ad2:'Aqui!',
     n1:'Vivicos Tennis: novo sistema de saque com medidor de foco',n2:'Diário de Desenvolvimento #8: novas cartas e monstros!',
-    comm:'Faça parte da comunidade!',discord:'Entrar no Discord',todos:'Todos os jogos',soonDots:'Em breve...',rights:'Todos os direitos reservados.'},
+    comm:'Faça parte da comunidade!',discord:'Entrar no Discord',todos:'Todos os jogos',soonDots:'Em breve...',rights:'Todos os direitos reservados.',icons:'Ícones:'},
   en:{home:'Home',jogos:'Games',novidades:'News',galeria:'Gallery',sobre:'About',
     tag:'Indie games for everyone!',sub:'Our studio, our games, and lots of fun!',cta:'Discover our games',
     nossos:'Our games',vertodos:'See all',vertodas:'See all',dev:'In development',soon:'New game',soon2:'Coming soon',
     follow:'Follow our development',follow2:'Devlogs • Updates • Behind the scenes',ad1:'Your ad',ad2:'Here!',
     n1:'Vivicos Tennis: new serve system with a focus meter',n2:'Dev Diary #8: new cards and monsters!',
-    comm:'Join the community!',discord:'Join Discord',todos:'All games',soonDots:'Coming soon...',rights:'All rights reserved.'},
+    comm:'Join the community!',discord:'Join Discord',todos:'All games',soonDots:'Coming soon...',rights:'All rights reserved.',icons:'Icons:'},
 };
 let lang = 'pt';
 try { lang = localStorage.getItem('lang') || (new URLSearchParams(location.search).get('lang')) || 'pt'; } catch(e){}
