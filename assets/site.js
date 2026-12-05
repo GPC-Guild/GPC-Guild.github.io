@@ -50,7 +50,14 @@ function startRotation(root){
     },4200), idx*1700);
   });
 }
+const ADS=['dola_cola_zero','teteu_burrito','max_max_max','bigolas_park'];
+function rotate(scr,ms){
+  const slides=[...scr.querySelectorAll('.slide')];let i=0;slides[0].classList.add('on');
+  setInterval(()=>{scr.classList.add('glitch');setTimeout(()=>{slides[i].classList.remove('on');i=(i+1)%slides.length;slides[i].classList.add('on')},120);setTimeout(()=>scr.classList.remove('glitch'),460)},ms);
+}
 document.addEventListener('DOMContentLoaded',()=>{
+  const ads=document.getElementById('ads');
+  if(ads){ ads.innerHTML=ADS.map(a=>'<div class="slide"><img src="assets/img/ads/'+a+'.png" alt=""></div>').join(''); rotate(ads,3600); }
   const home=document.getElementById('arcades');
   if(home){
     // Always 3 machines: two rotate through the catalog, third is fixed "coming soon".
