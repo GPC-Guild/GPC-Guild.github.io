@@ -82,3 +82,21 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelector('.burger')?.addEventListener('click',()=>document.querySelector('.menu').classList.toggle('open'));
   applyLang();
 });
+// Discord: on desktop try the installed app first (discord:// deep link); if the page is still
+// in front after a moment (no app / the visitor declined), open the web invite instead.
+// Phones already hand discord.gg links to the app, so they keep the normal link.
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="https://discord.gg/"]');
+  if (!a || matchMedia('(pointer: coarse)').matches || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  const code = a.href.split('/').pop();
+  let left = false;
+  const gone = () => { left = true; };
+  addEventListener('blur', gone, { once: true });
+  document.addEventListener('visibilitychange', gone, { once: true });
+  location.href = 'discord://-/invite/' + code;
+  setTimeout(() => {
+    removeEventListener('blur', gone); document.removeEventListener('visibilitychange', gone);
+    if (!left) window.open(a.href, '_blank', 'noopener');
+  }, 1500);
+});
