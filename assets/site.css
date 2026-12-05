@@ -68,9 +68,9 @@ header{position:sticky;top:0;z-index:20;background:rgba(18,12,42,.85);backdrop-f
 .p-right .screen{left:24.2%;width:47.5%;top:22.2%;height:36.6%;clip-path:polygon(0 0,86% 0,100% 100%,9% 99%)}
 .slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6% 14%;text-align:center;opacity:0}
 .slide.on{opacity:1}
-.slide .t{font-size:11cqw;line-height:.95;overflow-wrap:anywhere;max-width:100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+.slide .t{font-size:15cqw;line-height:.95;overflow-wrap:anywhere;max-width:100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
 .slide img{width:100%}
-.slide .ph{font-size:17cqw;margin-bottom:4px}
+.slide .ph{font-size:24cqw;margin-bottom:4px}
 .screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px),linear-gradient(135deg,rgba(255,255,255,.12),transparent 40%)}
 .screen.glitch .slide.on{animation:glitch .45s steps(2) both}
 .screen.glitch:before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;mix-blend-mode:screen;
