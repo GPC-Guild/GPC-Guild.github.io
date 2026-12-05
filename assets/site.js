@@ -97,6 +97,6 @@ document.addEventListener('click', e => {
   location.href = 'discord://-/invite/' + code;
   setTimeout(() => {
     removeEventListener('blur', gone); document.removeEventListener('visibilitychange', gone);
-    if (!left) window.open(a.href, '_blank', 'noopener');
+    if (!left) location.href = a.href; // same tab: a delayed window.open would be popup-blocked
   }, 1500);
 });
