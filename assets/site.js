@@ -26,6 +26,7 @@ function applyLang(){
   document.documentElement.lang = lang==='pt'?'pt-BR':'en';
   document.querySelectorAll('[data-i]').forEach(el=>{ el.textContent = I18N[lang][el.dataset.i]; });
   document.querySelectorAll('.lang span').forEach(s=>s.classList.toggle('on', s.dataset.l===lang));
+  window.FX && FX.refresh();
 }
 function slideHTML(g){
   const inner = g.img ? `<img src="${g.img}" alt="${g.name}">` : `<div class="ph">${g.emoji}</div><div class="t k">${g.name}</div>`;
