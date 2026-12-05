@@ -9,6 +9,7 @@
 
   const au = new Audio('assets/audio/bgm.mp3');
   au.loop = true; au.preload = 'auto'; au.volume = st.vol;
+  window.GPC_BGM = au;
   au.addEventListener('loadedmetadata', () => { if (st.t && st.t < au.duration) au.currentTime = st.t; }, { once: true });
 
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ vol: st.vol, muted: st.muted })); } catch (e) {} };
