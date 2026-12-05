@@ -36,7 +36,7 @@ function cabinet(games, opts={}){
   const slides = soon
     ? `<div class="slide on"><div class="ph">❓</div><div class="t k" data-i="soon"></div><small class="k" style="opacity:.8;font-size:10cqw" data-i="soon2"></small></div>`
     : games.map(slideHTML).join('');
-  return `<a class="arcade p-${opts.pose||'mid'}${soon?' soon':''}" href="${opts.href||'jogos.html'}"><div class="cab"></div><div class="screen">${slides}</div><span class="tag" data-i="${soon?'soon2':'dev'}"></span></a>`;
+  return `<a class="arcade p-${opts.pose||'mid'}${soon?' soon':''}" href="${opts.href||'jogos.html'}"><div class="cab"></div><div class="screen">${slides}</div></a>`;
 }
 // Glitch swap: each non-soon screen cycles its slides.
 function startRotation(root){
