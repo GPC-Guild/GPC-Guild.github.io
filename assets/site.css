@@ -168,3 +168,4 @@ footer{border-top:2px solid var(--pink);padding:24px 0 60px;text-align:center;op
 /* social icons (Flaticon PNGs) tinted white through a mask */
 .sico{width:20px;height:20px;display:block;background:#fff;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .sico-discord{--i:url(img/icons/discord.png)}.sico-youtube{--i:url(img/icons/youtube.png)}.sico-instagram{--i:url(img/icons/instagram.png)}
+.page-empty{min-height:calc(100vh - 260px)}
