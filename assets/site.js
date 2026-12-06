@@ -138,9 +138,13 @@ function buildOS(){
   if(/android|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase())||matchMedia('(pointer: coarse)').matches&&!/win|mac/.test(p)) return null;
   return /mac/.test(p)?'macos':/win/.test(p)?'windows':null;
 }
-document.addEventListener('click',e=>{
-  const a=e.target.closest('a.arcade'); if(!a) return;
+// Each machine's href always matches the game on its screen, so a click is a plain link download.
+function syncArcade(a){
   const id=a.querySelector('.slide.on')?.dataset.id, g=GAMES.find(x=>x.id===id), os=buildOS();
-  if(!g||!g.dl||!os) return;
-  e.preventDefault(); location.href=DL_BASE+g.dl+'-'+os+'.zip';
+  if(!a.dataset.page) a.dataset.page=a.getAttribute('href');
+  if(g&&g.dl&&os){ a.href=DL_BASE+g.dl+'-'+os+'.zip'; a.setAttribute('download',''); a.title=g.name+' ('+(os==='macos'?'macOS':'Windows')+')'; }
+  else { a.href=a.dataset.page; a.removeAttribute('download'); a.removeAttribute('title'); }
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('a.arcade').forEach(a=>{ syncArcade(a); new MutationObserver(()=>syncArcade(a)).observe(a.querySelector('.screen'),{subtree:true,attributeFilter:['class']}); });
 });
