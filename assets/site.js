@@ -1,3 +1,31 @@
+// News, newest first. Home shows the latest few; novidades.html lists all, grouped by game.
+const NEWS = [
+  { game:'Vivicos Tennis', chip:'#ff6fb5', bg:'linear-gradient(#4f22d6,#a27cff)', icon:'🎾', key:'n1', date:'23 NOV 2026' },
+  { game:"Midgard's Fate", chip:'#ffc93c', bg:'linear-gradient(#ff9a1f,#ff3d2e)', img:'assets/img/news/run-info.webp', key:'n2', date:'18 NOV 2026', href:'https://rerollragnarok.xyz/' },
+];
+function newsItem(n){
+  const th = n.img ? '<img src="'+n.img+'" alt="">' : n.icon;
+  const inner = '<div class="th" style="background:'+n.bg+'">'+th+'</div><div><span class="chip" style="background:'+n.chip+'">'+n.game+'</span><p>'+I18N[lang][n.key]+'</p><time>📅 '+n.date+'</time></div>';
+  return n.href ? '<a class="item" href="'+n.href+'" target="_blank" rel="noopener">'+inner+'</a>' : '<div class="item">'+inner+'</div>';
+}
+let newsPage = 0;
+function renderNews(){
+  const home = document.getElementById('news-home');
+  if (home) home.innerHTML = NEWS.slice(0,3).map(newsItem).join('');
+  const list = document.getElementById('news-list'); if (!list) return;
+  const q = (document.getElementById('news-q').value||'').trim().toLowerCase();
+  const hits = NEWS.filter(n => (n.game+' '+I18N[lang][n.key]+' '+n.date).toLowerCase().includes(q));
+  const pages = Math.max(1, Math.ceil(hits.length/10)); newsPage = Math.min(newsPage, pages-1);
+  const shown = hits.slice(newsPage*10, newsPage*10+10);
+  const groups = {}; shown.forEach(n => (groups[n.game] = groups[n.game] || []).push(n));
+  list.innerHTML = shown.length ? Object.keys(groups).map(g => '<section class="news-group"><h2 class="k">'+g+'</h2>'+groups[g].map(newsItem).join('')+'</section>').join('')
+    : '<p class="news-none">'+I18N[lang].nada+'</p>';
+  document.getElementById('news-pager').innerHTML = pages > 1 ? Array.from({length:pages},(_,i)=>'<button type="button" class="'+(i===newsPage?'on':'')+'" data-p="'+i+'">'+(i+1)+'</button>').join('') : '';
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('news-q')?.addEventListener('input',()=>{ newsPage=0; renderNews(); });
+  document.getElementById('news-pager')?.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ newsPage=+b.dataset.p; renderNews(); scrollTo({top:0,behavior:'smooth'}); } });
+});
 // Game catalog. fit: 'cover' fills the screen (art with its own background), 'contain' centres a cut-out logo.
 const GAMES = [
   { id:'vivicos-tennis', name:'Vivicos Tennis', img:'assets/img/vivicos-tennis.webp', fit:'contain', bg:'linear-gradient(#4f22d6,#a27cff)' },
@@ -9,13 +37,13 @@ const I18N = {
     tag:'Jogos indies para todo mundo!',sub:'Nosso estúdio, nossos jogos, e muita diversão!',cta:'Conheça os jogos',
     nossos:'Nossos jogos',vertodos:'Ver todos',vertodas:'Ver todas',dev:'Em desenvolvimento',soon:'Novo jogo',soon2:'Em breve',
     follow:'Acompanhe nosso desenvolvimento',follow2:'Devlogs • Atualizações • Bastidores',ad1:'Seu anúncio',ad2:'Aqui!',
-    n1:'Vivicos Tennis: novo sistema de saque com medidor de foco',n2:'Diário de Desenvolvimento #8: novas cartas e monstros!',
+    n1:'Novo sistema de saque com medidor de foco.',n2:'Acesse a wiki do jogo, importe seu save, e descubra estratégias!',busca:'Buscar novidades...',nada:'Nenhuma novidade encontrada.',
     comm:'Faça parte da comunidade!',discord:'Entrar no Discord',todos:'Todos os jogos',soonDots:'Em breve...',rights:'Todos os direitos reservados.',icons:'Ícones:',bio_jota:"Engenheiro de software que combina profundidade técnica, liderança e criatividade, com forte experiência em engenharia de software e desenvolvimento de produtos digitais. Sua trajetória demonstra capacidade de atuar tanto na construção de soluções tecnológicas quanto na liderança de equipes multidisciplinares, transitando entre arquitetura de software, desenvolvimento mobile e estratégias de eficiência e inovação. Além de sua experiência em desenvolvimento iOS e gestão de engenharia, apresenta uma forte veia empreendedora e criativa, com interesse por inteligência artificial, game design e criação de produtos próprios, unindo pensamento analítico, visão estratégica e capacidade de transformar ideias em projetos concretos.",bio_mathacas:"Designer que combina criatividade, tecnologia e expressão artística, com forte interesse pelo desenvolvimento de jogos digitais e game design. Sua trajetória demonstra capacidade de transformar ideias em experiências interativas, explorando mecânicas de gameplay, criação de personagens e gamificação. Além dos conhecimentos em desenvolvimento de jogos, apresenta uma veia artística que complementa seu lado técnico, unindo pensamento criativo, sensibilidade visual e interesse pela construção de experiências digitais."},
   en:{home:'Home',jogos:'Games',novidades:'News',galeria:'Gallery',sobre:'About',
     tag:'Indie games for everyone!',sub:'Our studio, our games, and lots of fun!',cta:'Discover our games',
     nossos:'Our games',vertodos:'See all',vertodas:'See all',dev:'In development',soon:'New game',soon2:'Coming soon',
     follow:'Follow our development',follow2:'Devlogs • Updates • Behind the scenes',ad1:'Your ad',ad2:'Here!',
-    n1:'Vivicos Tennis: new serve system with a focus meter',n2:'Dev Diary #8: new cards and monsters!',
+    n1:'New serve system with a focus meter.',n2:'Check out the game wiki, import your save, and discover strategies!',busca:'Search news...',nada:'No news found.',
     comm:'Join the community!',discord:'Join Discord',todos:'All games',soonDots:'Coming soon...',rights:'All rights reserved.',icons:'Icons:',bio_jota:"Software engineer who blends technical depth, leadership and creativity, with strong experience in software engineering and digital product development. His path shows he can both build technology solutions and lead multidisciplinary teams, moving between software architecture, mobile development and efficiency and innovation strategies. Beyond iOS development and engineering management, he has a strong entrepreneurial and creative streak, with an interest in artificial intelligence, game design and building his own products, combining analytical thinking, strategic vision and the ability to turn ideas into real projects.",bio_mathacas:"Designer who blends creativity, technology and artistic expression, with a strong interest in digital game development and game design. His path shows he can turn ideas into interactive experiences, exploring gameplay mechanics, character creation and gamification. Alongside his game development knowledge, he has an artistic streak that complements his technical side, combining creative thinking, visual sensitivity and an interest in building digital experiences."},
 };
 let lang = 'pt';
@@ -23,6 +51,8 @@ try { lang = localStorage.getItem('lang') || (new URLSearchParams(location.searc
 function applyLang(){
   document.documentElement.lang = lang==='pt'?'pt-BR':'en';
   document.querySelectorAll('[data-i]').forEach(el=>{ el.textContent = I18N[lang][el.dataset.i]; });
+  document.querySelectorAll('[data-ph]').forEach(el=>{ el.placeholder = I18N[lang][el.dataset.ph]; });
+  window.renderNews && renderNews();
   document.querySelectorAll('.lang span').forEach(s=>s.classList.toggle('on', s.dataset.l===lang));
   window.FX && FX.refresh();
 }
