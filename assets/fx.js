@@ -96,9 +96,10 @@
 
   function loop(now) { const t = now / 1000; items.forEach(it => draw(it, t)); requestAnimationFrame(loop); }
 
-  window.FX = { refresh: () => items.forEach(layout) };
+  let ready = false;
+  window.FX = { refresh: () => items.forEach(layout), scan: () => { if (!ready) return; items.length = 0; document.querySelectorAll('.fx').forEach(setup); } };
   document.fonts.load('italic 900 40px Kanit').then(() => {
-    document.querySelectorAll('.fx').forEach(setup);
+    ready = true; document.querySelectorAll('.fx').forEach(setup);
     if (!reduce) requestAnimationFrame(loop);
   });
 })();

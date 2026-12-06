@@ -22,10 +22,15 @@ function renderNews(){
     : '<p class="news-none">'+I18N[lang].nada+'</p>';
   document.getElementById('news-pager').innerHTML = pages > 1 ? Array.from({length:pages},(_,i)=>'<button type="button" class="'+(i===newsPage?'on':'')+'" data-p="'+i+'">'+(i+1)+'</button>').join('') : '';
 }
-document.addEventListener('DOMContentLoaded',()=>{
+function initNews(){
   document.getElementById('news-q')?.addEventListener('input',()=>{ newsPage=0; renderNews(); });
   document.getElementById('news-pager')?.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ newsPage=+b.dataset.p; renderNews(); scrollTo({top:0,behavior:'smooth'}); } });
-});
+}
+// Timers started by the current page; cleared when another page is swapped in.
+const TIMERS=[];
+const later=(f,ms)=>{const id=setTimeout(f,ms);TIMERS.push(['t',id]);return id;};
+const every=(f,ms)=>{const id=setInterval(f,ms);TIMERS.push(['i',id]);return id;};
+function clearTimers(){ TIMERS.splice(0).forEach(([k,id])=>k==='t'?clearTimeout(id):clearInterval(id)); }
 // Game catalog. fit: 'cover' fills the screen (art with its own background), 'contain' centres a cut-out logo.
 const GAMES = [
   { id:'vivicos-tennis', name:'Vivicos Tennis', img:'assets/img/vivicos-tennis.webp', fit:'contain', bg:'linear-gradient(#4f22d6,#a27cff)' },
@@ -75,8 +80,8 @@ function tile(g){
 // One glitch burst on a screen; swap() runs mid-glitch when the game changes.
 function glitch(scr, swap){
   scr.classList.add('glitch');
-  if(swap) setTimeout(swap,120);
-  setTimeout(()=>scr.classList.remove('glitch'),460);
+  if(swap) later(swap,120);
+  later(()=>scr.classList.remove('glitch'),460);
 }
 // Screens with several games swap them on a glitch; single-game screens glitch now and then for style.
 function startRotation(root){
@@ -84,19 +89,20 @@ function startRotation(root){
     const slides=[...scr.querySelectorAll('.slide')]; if(!slides.length) return;
     let i=slides.findIndex(s=>s.classList.contains('on')); if(i<0){ i=0; slides[0].classList.add('on'); }
     if(slides.length>1){
-      setTimeout(()=>setInterval(()=>glitch(scr,()=>{ slides[i].classList.remove('on'); i=(i+1)%slides.length; slides[i].classList.add('on'); }),4200), idx*1700);
+      later(()=>every(()=>glitch(scr,()=>{ slides[i].classList.remove('on'); i=(i+1)%slides.length; slides[i].classList.add('on'); }),4200), idx*1700);
     } else {
-      const idle=()=>setTimeout(()=>{ glitch(scr); idle(); }, 2500+Math.random()*4000);
-      setTimeout(idle, idx*600);
+      const idle=()=>later(()=>{ glitch(scr); idle(); }, 2500+Math.random()*4000);
+      later(idle, idx*600);
     }
   });
 }
 const ADS=['dola_cola_zero','teteu_burrito','max_max_max','bigolas_park'];
 function rotate(scr,ms){
   const slides=[...scr.querySelectorAll('.slide')];let i=0;slides[0].classList.add('on');
-  setInterval(()=>{scr.classList.add('glitch');setTimeout(()=>{slides[i].classList.remove('on');i=(i+1)%slides.length;slides[i].classList.add('on')},120);setTimeout(()=>scr.classList.remove('glitch'),460)},ms);
+  every(()=>{scr.classList.add('glitch');later(()=>{slides[i].classList.remove('on');i=(i+1)%slides.length;slides[i].classList.add('on')},120);later(()=>scr.classList.remove('glitch'),460)},ms);
 }
-document.addEventListener('DOMContentLoaded',()=>{
+function initPage(){
+  newsPage=0; initNews();
   const ads=document.getElementById('ads');
   if(ads){ ads.innerHTML=ADS.map(a=>'<div class="slide"><img src="assets/img/ads/'+a+'.png" alt=""></div>').join(''); rotate(ads,3600); }
   const home=document.getElementById('arcades');
@@ -111,7 +117,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelector('.lang')?.addEventListener('click',()=>{ lang = lang==='pt'?'en':'pt'; try{localStorage.setItem('lang',lang)}catch(e){} applyLang(); });
   document.querySelector('.burger')?.addEventListener('click',()=>document.querySelector('.menu').classList.toggle('open'));
   applyLang();
-});
+  document.querySelectorAll('a.arcade').forEach(a=>{ syncArcade(a); new MutationObserver(()=>syncArcade(a)).observe(a.querySelector('.screen'),{subtree:true,attributeFilter:['class']}); });
+}
+document.addEventListener('DOMContentLoaded',initPage);
 // Discord: on desktop try the installed app first (discord:// deep link); if the page is still
 // in front after a moment (no app / the visitor declined), open the web invite instead.
 // Phones already hand discord.gg links to the app, so they keep the normal link.
@@ -145,6 +153,26 @@ function syncArcade(a){
   if(g&&g.dl&&os){ a.href=DL_BASE+g.dl+'-'+os+'.zip'; a.setAttribute('download',''); a.title=g.name+' ('+(os==='macos'?'macOS':'Windows')+')'; }
   else { a.href=a.dataset.page; a.removeAttribute('download'); a.removeAttribute('title'); }
 }
-document.addEventListener('DOMContentLoaded',()=>{
-  document.querySelectorAll('a.arcade').forEach(a=>{ syncArcade(a); new MutationObserver(()=>syncArcade(a)).observe(a.querySelector('.screen'),{subtree:true,attributeFilter:['class']}); });
+// In-site navigation swaps the page body instead of reloading, so the background music never restarts.
+const PAGES=/^(index|jogos|novidades|sobre).html$/;
+async function go(url, push){
+  try{
+    const res=await fetch(url.pathname.endsWith('/')?url.pathname+'index.html':url.href); if(!res.ok) throw 0;
+    const doc=new DOMParser().parseFromString(await res.text(),'text/html');
+    doc.querySelectorAll('script').forEach(s=>s.remove());
+    clearTimers();
+    document.title=doc.title; document.body.innerHTML=doc.body.innerHTML;
+    if(push) history.pushState({},'',url.href);
+    initPage(); window.FX&&FX.scan(); window.GPC_BGM_MOUNT&&GPC_BGM_MOUNT();
+    if(url.hash){ document.querySelector(url.hash)?.scrollIntoView(); } else scrollTo(0,0);
+  }catch(e){ location.href=url.href; }
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(!a||e.defaultPrevented||a.target||a.hasAttribute('download')||e.ctrlKey||e.metaKey||e.shiftKey||e.button) return;
+  const url=new URL(a.href,location.href), file=url.pathname.split('/').pop()||'index.html';
+  if(url.origin!==location.origin||!PAGES.test(file)) return;
+  if(file===(location.pathname.split('/').pop()||'index.html')&&url.hash) return; // same-page anchor
+  e.preventDefault(); go(url,true);
 });
+addEventListener('popstate',()=>go(new URL(location.href),false));
