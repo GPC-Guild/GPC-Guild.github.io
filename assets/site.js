@@ -29,8 +29,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 // Game catalog. fit: 'cover' fills the screen (art with its own background), 'contain' centres a cut-out logo.
 const GAMES = [
   { id:'vivicos-tennis', name:'Vivicos Tennis', img:'assets/img/vivicos-tennis.webp', fit:'contain', bg:'linear-gradient(#4f22d6,#a27cff)' },
-  { id:'gp-soccer', name:'GP Soccer', img:'assets/img/gpsoccer.webp', fit:'cover', bg:'#3f8a1f' },
-  { id:'midgards-fate', name:"Ragnarok - Midgard's Fate", img:'assets/img/midgards-fate.webp', fit:'contain', bg:'radial-gradient(#3b2a7a,#140c33)' },
+  { id:'gp-soccer', name:'GP Soccer', img:'assets/img/gpsoccer.webp', fit:'cover', bg:'#3f8a1f', dl:'GPSoccer' },
+  { id:'midgards-fate', name:"Ragnarok - Midgard's Fate", img:'assets/img/midgards-fate.webp', fit:'contain', bg:'radial-gradient(#3b2a7a,#140c33)', dl:'Midgards-Fate' },
 ];
 const I18N = {
   pt:{home:'Home',jogos:'Jogos',novidades:'Novidades',galeria:'Galeria',sobre:'Sobre',
@@ -57,7 +57,7 @@ function applyLang(){
   window.FX && FX.refresh();
 }
 function slideHTML(g){
-  return `<div class="slide fit-${g.fit}" style="background:${g.bg}"><img src="${g.img}" alt="${g.name}"></div>`;
+  return `<div class="slide fit-${g.fit}" data-id="${g.id}" style="background:${g.bg}"><img src="${g.img}" alt="${g.name}"></div>`;
 }
 function cabinet(games, opts={}){
   const soon = opts.soon;
@@ -129,4 +129,18 @@ document.addEventListener('click', e => {
     removeEventListener('blur', gone); document.removeEventListener('visibilitychange', gone);
     if (!left) location.href = a.href; // same tab: a delayed window.open would be popup-blocked
   }, 1500);
+});
+// Arcade click: if the game on screen has a desktop build, download the one for this OS
+// (GitHub release 'builds'); otherwise (phones, games without a build) follow the normal link.
+const DL_BASE='https://github.com/GPC-Guild/GPC-Guild.github.io/releases/download/builds/';
+function buildOS(){
+  const p=((navigator.userAgentData&&navigator.userAgentData.platform)||navigator.platform||navigator.userAgent).toLowerCase();
+  if(/android|iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase())||matchMedia('(pointer: coarse)').matches&&!/win|mac/.test(p)) return null;
+  return /mac/.test(p)?'macos':/win/.test(p)?'windows':null;
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a.arcade'); if(!a) return;
+  const id=a.querySelector('.slide.on')?.dataset.id, g=GAMES.find(x=>x.id===id), os=buildOS();
+  if(!g||!g.dl||!os) return;
+  e.preventDefault(); location.href=DL_BASE+g.dl+'-'+os+'.zip';
 });
