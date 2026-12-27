@@ -1,20 +1,24 @@
 // News, newest first. Home shows the latest few; novidades.html lists all, grouped by game.
 const NEWS = [
+  { game:'Ludoteca', chip:'#7be08a', bg:'linear-gradient(#2f8f5b,#14502f)', img:'assets/img/ludoteca.png', key:'n3', date:'27 DEZ 2026', href:'https://github.com/jotacoutinho/ludoteca-releases/releases/tag/v0.1' },
   { game:'Vivicos Tennis', chip:'#ff6fb5', bg:'linear-gradient(#4f22d6,#a27cff)', icon:'🎾', key:'n1', date:'23 NOV 2026' },
   { game:"Midgard's Fate", chip:'#ffc93c', bg:'linear-gradient(#ff9a1f,#ff3d2e)', img:'assets/img/news/run-info.webp', key:'n2', date:'18 NOV 2026', href:'https://rerollragnarok.xyz/' },
 ];
 function newsItem(n){
   const th = n.img ? '<img src="'+n.img+'" alt="">' : n.icon;
-  const inner = '<div class="th" style="background:'+n.bg+'">'+th+'</div><div><span class="chip" style="background:'+n.chip+'">'+n.game+'</span><p>'+I18N[lang][n.key]+'</p><time>📅 '+n.date+'</time></div>';
+  const inner = '<div class="th" style="background:'+n.bg+'">'+th+'</div><div><span class="chip" style="background:'+n.chip+'">'+n.game+'</span><p>'+I18N[lang][n.key]+'</p><time>📅 '+newsDate(n)+'</time></div>';
   return n.href ? '<a class="item" href="'+n.href+'" target="_blank" rel="noopener">'+inner+'</a>' : '<div class="item">'+inner+'</div>';
 }
+// Dates are written in Portuguese; English swaps the month names that differ.
+const EN_MONTH = { FEV:'FEB', ABR:'APR', MAI:'MAY', AGO:'AUG', SET:'SEP', OUT:'OCT', DEZ:'DEC' };
+const newsDate = n => lang==='en' ? n.date.replace(/[A-Z]{3}/, m => EN_MONTH[m]||m) : n.date;
 let newsPage = 0;
 function renderNews(){
   const home = document.getElementById('news-home');
   if (home) home.innerHTML = NEWS.slice(0,3).map(newsItem).join('');
   const list = document.getElementById('news-list'); if (!list) return;
   const q = (document.getElementById('news-q').value||'').trim().toLowerCase();
-  const hits = NEWS.filter(n => (n.game+' '+I18N[lang][n.key]+' '+n.date).toLowerCase().includes(q));
+  const hits = NEWS.filter(n => (n.game+' '+I18N[lang][n.key]+' '+newsDate(n)).toLowerCase().includes(q));
   const pages = Math.max(1, Math.ceil(hits.length/10)); newsPage = Math.min(newsPage, pages-1);
   const shown = hits.slice(newsPage*10, newsPage*10+10);
   const groups = {}; shown.forEach(n => (groups[n.game] = groups[n.game] || []).push(n));
@@ -36,19 +40,22 @@ const GAMES = [
   { id:'vivicos-tennis', name:'Vivicos Tennis', img:'assets/img/vivicos-tennis.webp', fit:'contain', bg:'linear-gradient(#4f22d6,#a27cff)' },
   { id:'gp-soccer', name:'GP Soccer', img:'assets/img/gpsoccer.webp', fit:'cover', bg:'#3f8a1f', dl:'GPSoccer' },
   { id:'midgards-fate', name:"Ragnarok - Midgard's Fate", img:'assets/img/midgards-fate.webp', fit:'contain', bg:'radial-gradient(#3b2a7a,#140c33)', dl:'Midgards-Fate' },
+  { id:'ludoteca', name:'Ludoteca', img:'assets/img/ludoteca.png', fit:'contain', bg:'radial-gradient(#3fae72,#14502f)', dl:{
+    windows:'https://github.com/jotacoutinho/ludoteca-releases/releases/download/v0.1/Ludoteca-v0.1-windows.zip',
+    macos:'https://github.com/jotacoutinho/ludoteca-releases/releases/download/v0.1/Ludoteca-v0.1-macos-intel-e-apple-silicon.zip' } },
 ];
 const I18N = {
   pt:{home:'Home',jogos:'Jogos',novidades:'Novidades',galeria:'Galeria',sobre:'Sobre',
     tag:'Jogos indies para todo mundo!',sub:'Nosso estúdio, nossos jogos, e muita diversão!',cta:'Conheça os jogos',
     nossos:'Nossos jogos',vertodos:'Ver todos',vertodas:'Ver todas',dev:'Em desenvolvimento',soon:'Novo jogo',soon2:'Em breve',
     follow:'Acompanhe nosso desenvolvimento',follow2:'Devlogs • Atualizações • Bastidores',ad1:'Seu anúncio',ad2:'Aqui!',
-    n1:'Novo sistema de saque com medidor de foco.',n2:'Acesse a wiki do jogo, importe seu save, e descubra estratégias!',busca:'Buscar novidades...',nada:'Nenhuma novidade encontrada.',
+    n1:'Novo sistema de saque com medidor de foco.',n2:'Acesse a wiki do jogo, importe seu save, e descubra estratégias!',n3:'Novo jogo simulador de jogos de tabuleiro. Jogue Catan 2.0 de 2 a 6 jogadores (humanos e bots).',busca:'Buscar novidades...',nada:'Nenhuma novidade encontrada.',
     comm:'Faça parte da comunidade!',discord:'Entrar no Discord',todos:'Todos os jogos',soonDots:'Em breve...',rights:'Todos os direitos reservados.',icons:'Ícones:',bio_jota:"Engenheiro de software que combina profundidade técnica, liderança e criatividade, com forte experiência em engenharia de software e desenvolvimento de produtos digitais. Sua trajetória demonstra capacidade de atuar tanto na construção de soluções tecnológicas quanto na liderança de equipes multidisciplinares, transitando entre arquitetura de software, desenvolvimento mobile e estratégias de eficiência e inovação. Além de sua experiência em desenvolvimento iOS e gestão de engenharia, apresenta uma forte veia empreendedora e criativa, com interesse por inteligência artificial, game design e criação de produtos próprios, unindo pensamento analítico, visão estratégica e capacidade de transformar ideias em projetos concretos.",bio_mathacas:"Designer que combina criatividade, tecnologia e expressão artística, com forte interesse pelo desenvolvimento de jogos digitais e game design. Sua trajetória demonstra capacidade de transformar ideias em experiências interativas, explorando mecânicas de gameplay, criação de personagens e gamificação. Além dos conhecimentos em desenvolvimento de jogos, apresenta uma veia artística que complementa seu lado técnico, unindo pensamento criativo, sensibilidade visual e interesse pela construção de experiências digitais."},
   en:{home:'Home',jogos:'Games',novidades:'News',galeria:'Gallery',sobre:'About',
     tag:'Indie games for everyone!',sub:'Our studio, our games, and lots of fun!',cta:'Discover our games',
     nossos:'Our games',vertodos:'See all',vertodas:'See all',dev:'In development',soon:'New game',soon2:'Coming soon',
     follow:'Follow our development',follow2:'Devlogs • Updates • Behind the scenes',ad1:'Your ad',ad2:'Here!',
-    n1:'New serve system with a focus meter.',n2:'Check out the game wiki, import your save, and discover strategies!',busca:'Search news...',nada:'No news found.',
+    n1:'New serve system with a focus meter.',n2:'Check out the game wiki, import your save, and discover strategies!',n3:'New board game simulator. Play Catan 2.0 with 2 to 6 players (humans and bots).',busca:'Search news...',nada:'No news found.',
     comm:'Join the community!',discord:'Join Discord',todos:'All games',soonDots:'Coming soon...',rights:'All rights reserved.',icons:'Icons:',bio_jota:"Software engineer who blends technical depth, leadership and creativity, with strong experience in software engineering and digital product development. His path shows he can both build technology solutions and lead multidisciplinary teams, moving between software architecture, mobile development and efficiency and innovation strategies. Beyond iOS development and engineering management, he has a strong entrepreneurial and creative streak, with an interest in artificial intelligence, game design and building his own products, combining analytical thinking, strategic vision and the ability to turn ideas into real projects.",bio_mathacas:"Designer who blends creativity, technology and artistic expression, with a strong interest in digital game development and game design. His path shows he can turn ideas into interactive experiences, exploring gameplay mechanics, character creation and gamification. Alongside his game development knowledge, he has an artistic streak that complements his technical side, combining creative thinking, visual sensitivity and an interest in building digital experiences."},
 };
 let lang = 'pt';
@@ -150,7 +157,7 @@ function buildOS(){
 function syncArcade(a){
   const id=a.querySelector('.slide.on')?.dataset.id, g=GAMES.find(x=>x.id===id), os=buildOS();
   if(!a.dataset.page) a.dataset.page=a.getAttribute('href');
-  if(g&&g.dl&&os){ a.href=DL_BASE+g.dl+'-'+os+'.zip'; a.setAttribute('download',''); a.title=g.name+' ('+(os==='macos'?'macOS':'Windows')+')'; }
+  if(g&&g.dl&&os){ a.href=typeof g.dl==='string'?DL_BASE+g.dl+'-'+os+'.zip':g.dl[os]; a.setAttribute('download',''); a.title=g.name+' ('+(os==='macos'?'macOS':'Windows')+')'; }
   else { a.href=a.dataset.page; a.removeAttribute('download'); a.removeAttribute('title'); }
 }
 // In-site navigation swaps the page body instead of reloading, so the background music never restarts.
